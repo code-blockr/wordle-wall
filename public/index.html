@@ -535,7 +535,23 @@
     .line-key.team { border-top: 2px dashed #4B4B4B; }
     .line-key.others { border-top: 2px solid #BDBDBD; }
     .trend-canvas { position: relative; height: 300px; }
-    .bar-section { display: flex; flex-direction: column; }
+    .trend-section, .bar-section { border-left: 4px solid #00478F; }
+    .trend-section { border-bottom-left-radius: 0; }
+    .bar-section {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-top-left-radius: 0;
+    }
+    .bar-section::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: -18px;
+      width: 4px;
+      height: 19px;
+      background: #00478F;
+    }
     .bar-canvas { position: relative; flex: 1; min-height: 240px; }
     .bar-canvas canvas { position: absolute; inset: 0; }
 
@@ -778,7 +794,7 @@
       <div class="accordion-body" id="stats-body">
         <div class="accordion-inner">
         <div class="stats-content">
-          <div class="stat-section full-width">
+          <div class="stat-section full-width trend-section">
             <div class="stat-label">Score trends over time <span style="font-size:12px;font-weight:400;color:#767676">- average of each person's last 10 games, higher is better</span></div>
             <div class="trend-controls">
               <div class="chart-toggle">
@@ -874,6 +890,7 @@
     const MIN_GAMES = 3
     const TREND_WEEKS = 8
     const ACTIVE_DAYS = 14
+    const MONTH_LABEL_WIDTH = 34
     const HIGHLIGHT_COLOR = '#00478F'
     const OTHERS_COLOR = '#BDBDBD'
     const TEAM_COLOR = '#4B4B4B'
@@ -915,6 +932,10 @@
     function formatDateShort(isoDate) {
       const d = new Date(isoDate + 'T00:00:00')
       return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })
+    }
+
+    function formatMonth(isoDate) {
+      return new Date(isoDate + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short' })
     }
 
     function formatDateFull(isoDate) {
@@ -1412,6 +1433,7 @@
             tooltip: {
               itemSort: (a, b) => a.dataset.order - b.dataset.order || a.parsed.y - b.parsed.y,
               callbacks: {
+                title: items => items.length ? `${formatDateShort(items[0].label)}, ${items[0].label.slice(0, 4)}` : '',
                 label: item => `${item.parsed.y.toFixed(1)}  ${item.dataset.label}`,
                 labelColor: item => ({ borderColor: item.dataset.borderColor, backgroundColor: item.dataset.borderColor })
               }
@@ -1419,12 +1441,36 @@
           },
           scales: {
             y: { reverse: true, ticks: { stepSize: 1, font, callback: formatScore }, grid: { color: '#E5E5E5' } },
-            x: { ticks: { font, maxRotation: 0, autoSkipPadding: 24 }, grid: { display: false } }
+            x: {
+              afterBuildTicks: scale => { scale.ticks = monthTicks(scale.chart.data.labels, scale.chart.width) },
+              ticks: {
+                font,
+                maxRotation: 0,
+                autoSkip: false,
+                callback(value, index, ticks) {
+                  const date = this.getLabelForValue(value)
+                  const year = date.slice(0, 4)
+                  const isNewYear = index === 0 || year !== this.getLabelForValue(ticks[index - 1].value).slice(0, 4)
+                  return isNewYear ? [formatMonth(date), year] : formatMonth(date)
+                }
+              },
+              grid: { display: false }
+            }
           }
         }
       })
 
       updateCharts()
+    }
+
+    function monthTicks(dates, chartWidth) {
+      const starts = dates
+        .map((date, value) => ({ value, month: date.slice(0, 7) }))
+        .filter(({ value, month }) => value === 0 || month !== dates[value - 1].slice(0, 7))
+      const firstLabelIsCramped = starts.length > 1 && starts[1].value < dates.length * 0.05
+      const labelled = firstLabelIsCramped ? starts.slice(1) : starts
+      const step = Math.ceil(labelled.length * MONTH_LABEL_WIDTH / chartWidth)
+      return labelled.filter((_, i) => i % step === 0).map(({ value }) => ({ value }))
     }
 
     // Each point is the average of that person's last 10 games
@@ -1471,7 +1517,7 @@
       const { dates, people, team } = computeTrends()
 
       lineChart.data = {
-        labels: dates.map(formatDateShort),
+        labels: dates,
         datasets: [
           ...people.map(p => {
             const active = p.name === highlightedName
