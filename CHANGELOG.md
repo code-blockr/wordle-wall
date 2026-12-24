@@ -1,5 +1,43 @@
 # Changelog / Patch Notes
 
+## December 24 2026
+
+- Rebuilt the score trends chart
+
+    - It used to be everyone's scores in every colour all at once, and after a few months of games it was basically spaghetti. Now your line is highlighted, everyone else is greyed out, and there's a dashed line for the team average. Click on anyone's name to highlight them instead, which also highlights them in the all-time average chart below.
+    - Each point is now the average of your last 10 games instead of a single day's score, so one bad day doesn't tank your line.
+    - The Daily/Weekly toggle is now Last 8 weeks/All time.
+
+- Weekly Leaderboard merged into the weekly grid
+
+    - They were showing the same averages twice, so the grid is now ranked with medals for the top 3 instead.
+
+- Your stats
+
+    - New section with your current streak, average, best week, games played and guess distribution, just like the one in Wordle.
+        - A failure or a missed weekday ends your streak. Days when nobody played (holidays) don't count against you.
+
+- Team awards
+
+    - Most improved, longest streak, and most 3s.
+
+- Wordle style score tiles
+
+    - Scores are now solid coloured tiles, and they flip when you submit.
+
+- Date and weekend fixes
+
+    - The site was running on UTC, so anything after 7pm (8pm in the summer) counted as the next day, and Friday night scores were getting rejected as weekend scores. It's all on Toronto time now.
+    - The score buttons now actually stay locked on weekends.
+    - If a score doesn't save, you'll now get a message telling you why.
+
+- Smaller fixes
+
+    - Past weeks was getting cut off once there were enough of them, now you can see all of them. You also can't click on the dates in there anymore, since those scores can't be changed anyway.
+    - The reset link now tells you which day you're resetting.
+    - The weekly grid now fits on phones without having to scroll sideways.
+    - Added the year to dates where it matters, since 2027 is right around the corner.
+
 ## May 4 2026
 
 - Weekends are now locked for score entry

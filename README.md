@@ -40,17 +40,22 @@ Score entry is blocked on Saturdays and Sundays - the buttons are disabled in th
 If you haven't logged a score yet for the day, there's a direct link to the NYT Wordle below the buttons so you don't have to go hunting for it.
 
 ### Current week grid
-Shows the Mon–Fri grid for the current week, one row per team member who has any score this week. Empty cells for days not yet submitted. Clicking a column header or your own cell selects that day for score entry.
+Shows the Mon-Fri grid for the current week, one row per team member who has any score this week. Ranked by weekly average, with medals for the top 3 (ties share a rank). FAILURE counts as 7 for the math. Empty cells for days not yet submitted. Clicking a column header or your own cell selects that day for score entry.
 
-### Weekly Leaderboard
-Always visible below the week grid. Ranked by current week average score. FAILURE counts as 7 for the math. Updates whenever scores are refreshed.
+### Your stats
+Your current and longest streak, all-time average, best week (needs at least 3 games), games played, and a guess distribution like the one in Wordle. A streak ends on a failure or a missed weekday. Weekdays when nobody played, like holidays, don't count.
+
+### Team awards
+- Most improved: last 10 games compared to the 10 before that
+- Longest streak
+- Most 3s
 
 ### View Stats
-An accordion below the leaderboard. Has:
+An accordion at the bottom. Has:
+- Line chart: score trends over time, where each point is the average of that person's last 10 games. Last 8 weeks or all time. Click a name to highlight them in both charts, with a dashed line for the team average
 - Bar chart: all-time average score per person
-- Line chart: score trend over time, daily or weekly toggle
-- All-Time Leaderboard: records all-time averages, games played, and weekly wins
-- Historical Data: all previous Mon–Fri grids, read-only, nested inside the accordion
+- All-Time Leaderboard: all-time averages, games played, and weekly wins
+- Past weeks: all previous Mon-Fri grids, read-only, nested inside the accordion
 
 ---
 
@@ -70,6 +75,8 @@ An accordion below the leaderboard. Has:
 │       └── scores/
 │           ├── all.js     # GET /api/scores/all
 │           └── week.js    # GET /api/scores/week
+├── lib/
+│   └── dates.js           # Toronto date helpers shared by the API routes
 ├── schema.sql             # D1 database schema
 └── wrangler.toml          # Cloudflare config
 ```
@@ -157,6 +164,7 @@ The Worker deploys automatically as part of the Pages project via the `functions
 ## Notes
 
 - No auth. It's an internal team thing, everyone knows who submitted what. If someone logs a 1 and they definitely got a 4, that's on them. Might put a simple password for all users using this if we want to restrict this.
+- "Today" is always Toronto time, on both the page and the API, no matter where you're opening it from.
 - Week boundaries are Mon–Fri. Weekends are for spending time with your family and training for the days ahead.
 - The `welcome.html` redirect logic runs on page load via `localStorage` — if your name's saved, you skip straight to the main view.
 
