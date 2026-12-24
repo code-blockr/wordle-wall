@@ -13,18 +13,24 @@ function savedTheme() {
   }
 }
 
+function markActiveTheme() {
+  document.querySelectorAll('[data-set-theme]').forEach(btn => {
+    btn.setAttribute('aria-pressed', btn.dataset.setTheme === document.documentElement.dataset.theme)
+  })
+}
+
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme
+  markActiveTheme()
   window.dispatchEvent(new Event('themechange'))
 }
 
-function toggleTheme() {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+function setTheme(theme) {
   try {
-    if (next === systemTheme()) localStorage.removeItem('theme')
-    else localStorage.setItem('theme', next)
+    if (theme === systemTheme()) localStorage.removeItem('theme')
+    else localStorage.setItem('theme', theme)
   } catch (_) {}
-  applyTheme(next)
+  applyTheme(theme)
 }
 
 // Runs before the page draws, so dark mode doesn't flash white first
@@ -33,3 +39,4 @@ systemDark.addEventListener('change', () => applyTheme(savedTheme() || systemThe
 window.addEventListener('storage', e => {
   if (e.key === 'theme' || e.key === null) applyTheme(savedTheme() || systemTheme())
 })
+document.addEventListener('DOMContentLoaded', markActiveTheme)

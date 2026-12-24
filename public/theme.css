@@ -48,19 +48,29 @@
 
 .theme-toggle {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
   flex-shrink: 0;
-  background: transparent;
   border: 1px solid rgba(255,255,255,0.25);
   border-radius: 4px;
+  overflow: hidden;
+}
+.theme-toggle button {
+  background: transparent;
+  border: none;
   color: rgba(255,255,255,0.7);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  padding: 6px 12px;
   cursor: pointer;
 }
-.theme-toggle:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
-.theme-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.theme-toggle span { display: inline-flex; }
-[data-theme="dark"] .theme-toggle .to-dark,
-[data-theme="light"] .theme-toggle .to-light { display: none; }
+.theme-toggle button:hover { color: #fff; }
+.theme-toggle button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+[data-theme="light"] .theme-toggle [data-set-theme="light"],
+[data-theme="dark"] .theme-toggle [data-set-theme="dark"] {
+  background: #1F6FBF;
+  color: #fff;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .theme-toggle button { padding: 6px 8px; }
+}
