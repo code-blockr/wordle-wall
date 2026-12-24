@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Digital Wordle Wall</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="/theme.css">
+  <script src="/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
@@ -11,7 +14,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Open Sans', sans-serif;
-      background: #F2F2F2;
+      background: var(--page);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -54,7 +57,7 @@
 
     /*  Sub-header */
     .sub-header {
-      background: #fff;
+      background: var(--surface);
       border-bottom: 3px solid #FFAB00;
       padding: 0 32px;
       height: 44px;
@@ -70,11 +73,11 @@
       font-family: 'Raleway', sans-serif;
       font-weight: 700;
       font-size: 15px;
-      color: #1A1A1A;
+      color: var(--text);
     }
     .sub-header-date {
       font-size: 12px;
-      color: #767676;
+      color: var(--text-muted);
     }
 
     /*  Main */
@@ -88,8 +91,8 @@
 
     /*  Cards */
     .card {
-      background: #fff;
-      border: 1px solid #E5E5E5;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 4px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
       margin-bottom: 20px;
@@ -101,7 +104,7 @@
       font-family: 'Raleway', sans-serif;
       font-size: 1rem;
       font-weight: 700;
-      color: #1A1A1A;
+      color: var(--text);
       margin-bottom: 14px;
     }
 
@@ -126,7 +129,7 @@
     .score-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
     .score-btn.selected {
       opacity: 1;
-      outline: 3px solid #1A1A1A;
+      outline: 3px solid var(--text);
       outline-offset: 2px;
     }
     .score-btn[data-score="FAILURE"] { min-width: 80px; font-size: 13px; }
@@ -135,13 +138,13 @@
     .tile-4 { background: #8A6A00; color: #fff; }
     .tile-5 { background: #B45309; color: #fff; }
     .tile-6, .tile-FAILURE { background: #C62828; color: #fff; }
-    .score-message { color: #767676; font-size: 13px; }
+    .score-message { color: var(--text-muted); font-size: 13px; }
     .score-message:not(:empty) { margin-top: 10px; }
-    .score-message.error { color: #C62828; font-weight: 600; }
+    .score-message.error { color: var(--bad); font-weight: 600; }
     .reset-link {
       background: none;
       border: none;
-      color: #00478F;
+      color: var(--accent);
       font-family: 'Open Sans', sans-serif;
       font-size: 13px;
       text-decoration: underline;
@@ -153,21 +156,21 @@
     .reset-link.visible { display: inline; }
     .wordle-link {
       display: none;
-      color: #00478F;
+      color: var(--accent);
       font-size: 13px;
       margin-top: 10px;
     }
     .wordle-link.visible { display: inline; }
-    .wordle-link a { color: #00478F; }
+    .wordle-link a { color: var(--accent); }
 
     /*  Selected day column */
-    .grid-table th.col-selected { background: #EAF2FB; border-top: 3px solid #00478F; }
-    .grid-table td.col-selected { background: #EAF2FB; }
-    .grid-table tr.my-row td.col-selected { background: #DCE9F5; }
+    .grid-table th.col-selected { background: var(--blue-1); border-top: 3px solid var(--accent); }
+    .grid-table td.col-selected { background: var(--blue-1); }
+    .grid-table tr.my-row td.col-selected { background: var(--blue-3); }
     th.clickable-date { cursor: pointer; }
-    th.clickable-date:hover { background: #DCE9F5 !important; }
+    th.clickable-date:hover { background: var(--blue-3) !important; }
     tr.my-row td.clickable-date { cursor: pointer; }
-    tr.my-row td.clickable-date:hover { background: #C8D9EC !important; }
+    tr.my-row td.clickable-date:hover { background: var(--blue-5) !important; }
 
     /*  Paste section */
     .paste-divider {
@@ -175,37 +178,37 @@
       align-items: center;
       gap: 10px;
       margin: 14px 0 12px;
-      color: #B8B8B8;
+      color: var(--text-divider);
       font-size: 12px;
     }
-    .paste-divider span:not(.paste-divider-text) { flex: 1; border-top: 1px solid #E5E5E5; }
+    .paste-divider span:not(.paste-divider-text) { flex: 1; border-top: 1px solid var(--border); }
     .wordle-paste-input {
       width: 100%;
       font-family: monospace;
       font-size: 13px;
       padding: 10px 12px;
-      border: 1px solid #CCCCCC;
+      border: 1px solid var(--border-strong);
       border-radius: 4px;
       resize: none;
-      color: #1A1A1A;
-      background: #FAFAFA;
+      color: var(--text);
+      background: var(--surface-faint);
       line-height: 1.5;
     }
-    .wordle-paste-input:focus { outline: none; border-color: #00478F; box-shadow: 0 0 0 3px #CCE0F5; background: #fff; }
+    .wordle-paste-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring); background: var(--surface); }
     .paste-feedback {
       margin-top: 8px;
       font-size: 13px;
       min-height: 20px;
     }
-    .paste-feedback.valid { color: #1B5E20; }
-    .paste-feedback.error { color: #C62828; }
+    .paste-feedback.valid { color: var(--good); }
+    .paste-feedback.error { color: var(--bad); }
 
     /*  Paste modal */
     .btn-paste {
       background: none;
-      border: 2px solid #CCCCCC;
+      border: 2px solid var(--border-strong);
       border-radius: 4px;
-      color: #4B4B4B;
+      color: var(--text-soft);
       font-family: 'Open Sans', sans-serif;
       font-size: 12px;
       font-weight: 600;
@@ -216,7 +219,7 @@
       margin-left: auto;
       transition: border-color 0.15s, color 0.15s;
     }
-    .btn-paste:hover { border-color: #00478F; color: #00478F; }
+    .btn-paste:hover { border-color: var(--accent); color: var(--accent); }
     #paste-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -237,7 +240,7 @@
       pointer-events: auto;
     }
     #paste-modal {
-      background: #fff;
+      background: var(--surface);
       border-radius: 6px;
       box-shadow: 0 8px 32px rgba(0,0,0,0.22);
       width: 100%;
@@ -259,32 +262,32 @@
       font-family: 'Raleway', sans-serif;
       font-size: 1rem;
       font-weight: 700;
-      color: #1A1A1A;
+      color: var(--text);
     }
     .modal-close {
       background: none;
       border: none;
       cursor: pointer;
-      color: #767676;
+      color: var(--text-muted);
       padding: 4px;
       border-radius: 4px;
       display: flex;
     }
-    .modal-close:hover { background: #F2F2F2; }
+    .modal-close:hover { background: var(--surface-hover); }
     .wordle-paste-input {
       width: 100%;
       font-family: monospace;
       font-size: 13px;
       padding: 10px 12px;
-      border: 1px solid #CCCCCC;
+      border: 1px solid var(--border-strong);
       border-radius: 4px;
       resize: none;
-      color: #1A1A1A;
-      background: #FAFAFA;
+      color: var(--text);
+      background: var(--surface-faint);
       line-height: 1.6;
     }
-    .wordle-paste-input:focus { outline: none; border-color: #00478F; box-shadow: 0 0 0 3px #CCE0F5; background: #fff; }
-    .wordle-paste-input::placeholder { color: #AAAAAA; opacity: 0.4; }
+    .wordle-paste-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring); background: var(--surface); }
+    .wordle-paste-input::placeholder { color: var(--text-placeholder); opacity: 0.4; }
     .btn-paste:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
     .paste-feedback {
       margin-top: 10px;
@@ -292,8 +295,8 @@
       min-height: 20px;
       line-height: 1.4;
     }
-    .paste-feedback.valid { color: #1B5E20; }
-    .paste-feedback.error { color: #C62828; }
+    .paste-feedback.valid { color: var(--good); }
+    .paste-feedback.error { color: var(--bad); }
     .btn-paste-submit {
       display: none;
       margin-top: 12px;
@@ -303,12 +306,12 @@
       font-size: 14px;
       font-weight: 600;
       color: #fff;
-      background: #00478F;
+      background: var(--accent-fill);
       border: none;
       border-radius: 4px;
       cursor: pointer;
     }
-    .btn-paste-submit:hover { background: #003972; }
+    .btn-paste-submit:hover { background: var(--accent-fill-hover); }
     .btn-paste-submit.visible { display: block; }
 
     /*  Week grid */
@@ -320,22 +323,22 @@
       padding: 10px 16px;
       font-size: 12px;
       font-weight: 600;
-      color: #767676;
+      color: var(--text-muted);
       text-align: center;
-      border-bottom: 2px solid #E5E5E5;
-      background: #F8F8F8;
+      border-bottom: 2px solid var(--border);
+      background: var(--surface-soft);
     }
     .grid-table th.col-member { text-align: left; padding-left: 20px; }
-    .grid-table th.col-today { background: #EAF2FB; }
+    .grid-table th.col-today { background: var(--blue-1); }
     .grid-table th.col-avg {
-      background: #F0F0F0;
-      border-left: 3px solid #CCCCCC;
-      color: #4B4B4B;
+      background: var(--surface-strong);
+      border-left: 3px solid var(--border-strong);
+      color: var(--text-soft);
     }
     .grid-table td {
       text-align: center;
       padding: 10px 16px;
-      border-bottom: 1px solid #F2F2F2;
+      border-bottom: 1px solid var(--border-soft);
       font-size: 13px;
     }
     .grid-table td.col-member {
@@ -343,31 +346,31 @@
       padding-left: 20px;
       font-weight: 600;
     }
-    .grid-table td.col-today { background: #EAF2FB; }
+    .grid-table td.col-today { background: var(--blue-1); }
     .grid-table td.col-avg {
-      border-left: 3px solid #CCCCCC;
-      background: #FAFAFA;
+      border-left: 3px solid var(--border-strong);
+      background: var(--surface-faint);
     }
-    .grid-table tr.my-row td { background: #EAF2FB; }
-    .grid-table tr.my-row td.col-today { background: #DCE9F5; }
-    .grid-table tr.my-row td.col-avg { background: #E4EEF7; }
+    .grid-table tr.my-row td { background: var(--blue-1); }
+    .grid-table tr.my-row td.col-today { background: var(--blue-3); }
+    .grid-table tr.my-row td.col-avg { background: var(--blue-2); }
 
-    .day-name { display: block; font-size: 13px; font-weight: 700; color: #1A1A1A; margin-bottom: 1px; }
-    .day-name.today-col { color: #00478F; }
-    .day-date { display: block; font-size: 11px; color: #767676; font-weight: 400; }
+    .day-name { display: block; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 1px; }
+    .day-name.today-col { color: var(--accent); }
+    .day-date { display: block; font-size: 11px; color: var(--text-muted); font-weight: 400; }
     .today-badge {
       margin-left: 6px;
       font-size: 10px;
-      color: #00478F;
-      background: #CCE0F5;
+      color: var(--accent);
+      background: var(--blue-4);
       padding: 1px 5px;
       border-radius: 3px;
       font-weight: 600;
     }
-    .you-label { font-size: 11px; color: #767676; margin-left: 6px; font-weight: 400; }
+    .you-label { font-size: 11px; color: var(--text-muted); margin-left: 6px; font-weight: 400; }
 
-    .avg-label { display: block; font-size: 13px; font-weight: 700; color: #4B4B4B; margin-bottom: 1px; }
-    .avg-sub { display: block; font-size: 11px; color: #767676; font-weight: 400; }
+    .avg-label { display: block; font-size: 13px; font-weight: 700; color: var(--text-soft); margin-bottom: 1px; }
+    .avg-sub { display: block; font-size: 11px; color: var(--text-muted); font-weight: 400; }
 
     .score-chip {
       display: inline-flex;
@@ -390,8 +393,8 @@
       font-weight: 700;
       padding: 0 8px;
     }
-    .empty-cell { color: #CCCCCC; font-size: 16px; }
-    .avg-games { display: block; font-size: 11px; color: #767676; margin-top: 2px; }
+    .empty-cell { color: var(--text-faint); font-size: 16px; }
+    .avg-games { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
     .grid-table .rank-badge { margin-right: 8px; }
 
     /*  Past weeks */
@@ -403,17 +406,17 @@
       cursor: pointer;
       user-select: none;
     }
-    .accordion-header:hover { background: #FAFAFA; }
+    .accordion-header:hover { background: var(--surface-faint); }
     .stats-accordion-header {
-      background: #EAF2FB;
-      border-left: 4px solid #00478F;
+      background: var(--blue-1);
+      border-left: 4px solid var(--accent);
       padding-left: 20px;
     }
-    .stats-accordion-header:hover { background: #DCE9F5; }
-    .stats-accordion-header .section-title { color: #00478F; }
+    .stats-accordion-header:hover { background: var(--blue-3); }
+    .stats-accordion-header .section-title { color: var(--accent); }
     .chevron {
       transition: transform 0.3s ease;
-      color: #767676;
+      color: var(--text-muted);
       flex-shrink: 0;
     }
     .chevron.expanded { transform: rotate(90deg); }
@@ -428,9 +431,9 @@
     .past-week-label {
       font-size: 12px;
       font-weight: 600;
-      color: #767676;
+      color: var(--text-muted);
       padding: 10px 20px 6px;
-      border-top: 1px solid #F2F2F2;
+      border-top: 1px solid var(--border-soft);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
@@ -445,8 +448,8 @@
     .stat-section.full-width { grid-column: 1 / -1; }
     .stat-section {
       min-width: 0;
-      background: #F8F8F8;
-      border: 1px solid #E5E5E5;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       border-radius: 4px;
       padding: 16px 20px;
     }
@@ -457,14 +460,14 @@
       padding: 18px 24px;
       cursor: pointer;
       user-select: none;
-      border-top: 1px solid #E5E5E5;
-      background: #FAFAFA;
+      border-top: 1px solid var(--border);
+      background: var(--surface-faint);
     }
-    .past-weeks-accordion-header:hover { background: #F2F2F2; }
+    .past-weeks-accordion-header:hover { background: var(--surface-hover); }
     .stat-label {
       font-size: 11px;
       font-weight: 600;
-      color: #767676;
+      color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.07em;
       margin-bottom: 14px;
@@ -473,28 +476,28 @@
     /*  Line chart toggle */
     .chart-toggle {
       display: flex;
-      border: 1px solid #CCCCCC;
+      border: 1px solid var(--border-strong);
       border-radius: 4px;
       overflow: hidden;
       width: fit-content;
     }
     .toggle-btn {
-      background: #fff;
+      background: var(--surface);
       border: none;
       font-family: 'Open Sans', sans-serif;
       font-size: 12px;
       font-weight: 600;
-      color: #767676;
+      color: var(--text-muted);
       padding: 5px 14px;
       cursor: pointer;
     }
-    .toggle-btn + .toggle-btn { border-left: 1px solid #CCCCCC; }
+    .toggle-btn + .toggle-btn { border-left: 1px solid var(--border-strong); }
     .toggle-btn.active {
-      background: #00478F;
+      background: var(--accent-fill);
       color: #fff;
     }
-    .toggle-btn:hover:not(.active) { background: #F2F2F2; }
-    .toggle-btn:focus-visible { outline: 2px solid #1A1A1A; outline-offset: -3px; }
+    .toggle-btn:hover:not(.active) { background: var(--surface-hover); }
+    .toggle-btn:focus-visible { outline: 2px solid var(--text); outline-offset: -3px; }
     .trend-controls {
       display: flex;
       flex-wrap: wrap;
@@ -504,38 +507,38 @@
     }
     .name-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .name-chip {
-      background: #fff;
-      border: 1px solid #CCCCCC;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
       border-radius: 16px;
-      color: #4B4B4B;
+      color: var(--text-soft);
       font-family: 'Open Sans', sans-serif;
       font-size: 12px;
       font-weight: 600;
       padding: 5px 12px;
       cursor: pointer;
     }
-    .name-chip:hover { border-color: #00478F; color: #00478F; }
-    .name-chip.active { background: #00478F; border-color: #00478F; color: #fff; }
+    .name-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .name-chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
     .trend-readout {
       display: flex;
       flex-wrap: wrap;
       gap: 6px 20px;
       font-size: 13px;
-      color: #4B4B4B;
+      color: var(--text-soft);
       margin-bottom: 12px;
     }
-    .trend-readout strong { color: #1A1A1A; font-size: 15px; }
+    .trend-readout strong { color: var(--text); font-size: 15px; }
     .line-key {
       display: inline-block;
       width: 20px;
       margin-right: 6px;
       vertical-align: middle;
-      border-top: 3px solid #00478F;
+      border-top: 3px solid var(--accent);
     }
-    .line-key.team { border-top: 2px dashed #4B4B4B; }
-    .line-key.others { border-top: 2px solid #BDBDBD; }
+    .line-key.team { border-top: 2px dashed var(--text-soft); }
+    .line-key.others { border-top: 2px solid var(--chart-others); }
     .trend-canvas { position: relative; height: 300px; }
-    .trend-section, .bar-section { border-left: 4px solid #00478F; }
+    .trend-section, .bar-section { border-left: 4px solid var(--accent); }
     .trend-section { border-bottom-left-radius: 0; }
     .bar-section {
       display: flex;
@@ -550,7 +553,7 @@
       top: -18px;
       width: 4px;
       height: 19px;
-      background: #00478F;
+      background: var(--accent);
     }
     .bar-canvas { position: relative; flex: 1; min-height: 240px; }
     .bar-canvas canvas { position: absolute; inset: 0; }
@@ -567,17 +570,17 @@
       gap: 12px;
       margin-bottom: 20px;
     }
-    .my-tile-label { font-size: 12px; color: #767676; }
+    .my-tile-label { font-size: 12px; color: var(--text-muted); }
     .my-tile-value {
       font-family: 'Raleway', sans-serif;
       font-variant-numeric: lining-nums;
       font-size: 26px;
       font-weight: 700;
-      color: #1A1A1A;
+      color: var(--text);
       line-height: 1.3;
     }
-    .my-tile-sub { font-size: 11px; color: #767676; }
-    .guess-title { font-size: 12px; font-weight: 600; color: #4B4B4B; margin-bottom: 8px; }
+    .my-tile-sub { font-size: 11px; color: var(--text-muted); }
+    .guess-title { font-size: 12px; font-weight: 600; color: var(--text-soft); margin-bottom: 8px; }
     .guess-row {
       display: grid;
       grid-template-columns: 14px 1fr;
@@ -585,20 +588,20 @@
       align-items: center;
       font-size: 13px;
       font-weight: 600;
-      color: #4B4B4B;
+      color: var(--text-soft);
       margin-bottom: 4px;
     }
     .guess-track { display: flex; align-items: center; gap: 6px; padding-right: 32px; }
     .guess-bar { height: 18px; min-width: 3px; background: #787C7E; border-radius: 0 3px 3px 0; }
     .guess-row.latest .guess-bar { background: #2E7D32; }
-    .guess-note { font-size: 11px; color: #767676; margin-top: 8px; }
+    .guess-note { font-size: 11px; color: var(--text-muted); margin-top: 8px; }
     .award { display: flex; gap: 14px; align-items: center; padding: 12px 0; }
-    .award + .award { border-top: 1px solid #F2F2F2; }
+    .award + .award { border-top: 1px solid var(--border-soft); }
     .award-icon { font-size: 24px; line-height: 1; }
-    .award-title { font-size: 12px; color: #767676; }
-    .award-name { font-size: 15px; font-weight: 700; color: #1A1A1A; }
-    .award-detail { font-size: 12px; color: #767676; }
-    .muted-note { color: #767676; font-size: 14px; }
+    .award-title { font-size: 12px; color: var(--text-muted); }
+    .award-name { font-size: 15px; font-weight: 700; color: var(--text); }
+    .award-detail { font-size: 12px; color: var(--text-muted); }
+    .muted-note { color: var(--text-muted); font-size: 14px; }
 
     /*  Leaderboard */
     .lb-table {
@@ -608,9 +611,9 @@
     .lb-table th {
       font-size: 11px;
       font-weight: 600;
-      color: #767676;
+      color: var(--text-muted);
       padding: 6px 10px;
-      border-bottom: 2px solid #E5E5E5;
+      border-bottom: 2px solid var(--border);
       font-family: 'Open Sans', sans-serif;
     }
     .lb-table th:first-child { text-align: center; }
@@ -618,7 +621,7 @@
     .lb-table th:nth-child(3), .lb-table th:nth-child(4), .lb-table th:nth-child(5) { text-align: center; }
     .lb-table td {
       padding: 7px 10px;
-      border-bottom: 1px solid #F2F2F2;
+      border-bottom: 1px solid var(--border-soft);
       font-size: 13px;
       font-family: 'Open Sans', sans-serif;
     }
@@ -671,14 +674,14 @@
       letter-spacing: 0.02em;
     }
     #winner-banner.winner {
-      background: #FFF8E1;
-      border: 1px solid #FFD54F;
-      color: #5D4037;
+      background: var(--winner-soft);
+      border: 1px solid var(--winner-border);
+      color: var(--winner);
     }
     #winner-banner.fallback {
-      background: #F5F5F5;
-      border: 1px solid #E0E0E0;
-      color: #767676;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
       font-family: 'Open Sans', sans-serif;
       font-weight: 400;
       font-size: 13px;
@@ -728,6 +731,10 @@
     </picture>
     <div class="header-user">
       <span>Welcome, <strong id="header-name"></strong></span>
+      <button type="button" class="theme-toggle" onclick="toggleTheme()">
+        <span class="to-dark"><svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Switch to dark mode"><path d="M13.5 9.8A6 6 0 0 1 6.2 2.5a6 6 0 1 0 7.3 7.3z" fill="currentColor"/></svg></span>
+        <span class="to-light"><svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Switch to light mode"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      </button>
       <button class="not-you-btn" onclick="signOut()">Not you?</button>
     </div>
   </header>
@@ -767,7 +774,7 @@
     <!-- Week grid -->
     <div class="card">
       <div class="card-head">
-        <h2 class="section-title">This Week <span style="font-size:12px;font-weight:400;color:#767676">- the lower the average, the better</span></h2>
+        <h2 class="section-title">This Week <span style="font-size:12px;font-weight:400;color:var(--text-muted)">- the lower the average, the better</span></h2>
       </div>
       <div id="week-grid-container"></div>
     </div>
@@ -795,7 +802,7 @@
         <div class="accordion-inner">
         <div class="stats-content">
           <div class="stat-section full-width trend-section">
-            <div class="stat-label">Score trends over time <span style="font-size:12px;font-weight:400;color:#767676">- average of each person's last 10 games, higher is better</span></div>
+            <div class="stat-label">Score trends over time <span style="font-size:12px;font-weight:400;color:var(--text-muted)">- average of each person's last 10 games, higher is better</span></div>
             <div class="trend-controls">
               <div class="chart-toggle">
                 <button class="toggle-btn active" data-range="recent" aria-pressed="true" onclick="setTrendRange('recent')">Last 8 weeks</button>
@@ -807,7 +814,7 @@
             <div class="trend-canvas"><canvas id="line-chart" role="img"></canvas></div>
           </div>
           <div class="stat-section bar-section">
-            <div class="stat-label">All-time average score <span style="font-size:12px;font-weight:400;color:#767676">- lower averages, taller bars</span></div>
+            <div class="stat-label">All-time average score <span style="font-size:12px;font-weight:400;color:var(--text-muted)">- lower averages, taller bars</span></div>
             <div class="bar-canvas"><canvas id="bar-chart" role="img" aria-label="Bar chart of all-time average scores, also listed in the All-Time Leaderboard"></canvas></div>
           </div>
           <div class="stat-section">
@@ -891,9 +898,6 @@
     const TREND_WEEKS = 8
     const ACTIVE_DAYS = 14
     const MONTH_LABEL_WIDTH = 34
-    const HIGHLIGHT_COLOR = '#00478F'
-    const OTHERS_COLOR = '#BDBDBD'
-    const TEAM_COLOR = '#4B4B4B'
 
     //  Helpers 
     function titleCase(str) {
@@ -967,9 +971,9 @@
     }
 
     function avgChipStyle(avg) {
-      if (avg <= 3.0) return 'background:#E8F5E9;color:#1B5E20'
-      if (avg <= 5.0) return 'background:#FFF3E0;color:#E65100'
-      return 'background:#FFEBEE;color:#C62828'
+      if (avg <= 3.0) return 'background:var(--good-soft);color:var(--good)'
+      if (avg <= 5.0) return 'background:var(--okay-soft);color:var(--okay)'
+      return 'background:var(--bad-soft);color:var(--bad)'
     }
 
     // Always Toronto's date. Keep in step with lib/dates.js
@@ -1115,7 +1119,7 @@
       const standings = computeStandings(scores)
 
       if (standings.length === 0) {
-        return '<p style="padding:20px 24px;color:#767676;font-size:14px">No scores yet this week.</p>'
+        return '<p style="padding:20px 24px;color:var(--text-muted);font-size:14px">No scores yet this week.</p>'
       }
 
       const scoreMap = {}
@@ -1200,7 +1204,7 @@
       const pastMondays = Object.keys(weekMap).sort().reverse()
 
       if (pastMondays.length === 0) {
-        body.innerHTML = '<p style="padding:16px 24px;color:#767676;font-size:14px">No past weeks yet.</p>'
+        body.innerHTML = '<p style="padding:16px 24px;color:var(--text-muted);font-size:14px">No past weeks yet.</p>'
         return
       }
 
@@ -1273,7 +1277,7 @@
         2: 'background:#E0E0E0;color:#424242',
         3: 'background:#F0C3A5;color:#6D2C0B'
       }
-      return `<span class="rank-badge" style="${styles[rank] || 'color:#767676'}">${rank}</span>`
+      return `<span class="rank-badge" style="${styles[rank] || 'color:var(--text-muted)'}">${rank}</span>`
     }
 
     function scoresFor(name) {
@@ -1391,6 +1395,25 @@
         </div>`).join('')
     }
 
+    function themeColor(name) {
+      const probe = document.createElement('span')
+      probe.style.color = `var(${name})`
+      document.body.append(probe)
+      const color = getComputedStyle(probe).color
+      probe.remove()
+      return color
+    }
+
+    function applyChartTheme() {
+      const tick = themeColor('--chart-tick')
+      const grid = themeColor('--border')
+      ;[barChart, lineChart].forEach(chart => {
+        chart.options.scales.x.ticks.color = tick
+        chart.options.scales.y.ticks.color = tick
+        chart.options.scales.y.grid.color = grid
+      })
+    }
+
     function initCharts() {
       const font = { size: 11, family: 'Open Sans' }
       const formatScore = v => v === 7 ? 'Fail' : v
@@ -1402,7 +1425,7 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { min: 1, max: 7, reverse: true, ticks: { stepSize: 1, font, callback: formatScore }, grid: { color: '#E5E5E5' } },
+            y: { min: 1, max: 7, reverse: true, ticks: { stepSize: 1, font, callback: formatScore } },
             x: { ticks: { font }, grid: { display: false } }
           }
         }
@@ -1415,7 +1438,7 @@
           if (!active) return
           const { ctx, chartArea } = chart
           ctx.save()
-          ctx.strokeStyle = '#767676'
+          ctx.strokeStyle = themeColor('--text-muted')
           ctx.lineWidth = 1
           ctx.beginPath()
           ctx.moveTo(active.element.x, chartArea.top)
@@ -1444,7 +1467,7 @@
             }
           },
           scales: {
-            y: { reverse: true, ticks: { stepSize: 1, font, callback: formatScore }, grid: { color: '#E5E5E5' } },
+            y: { reverse: true, ticks: { stepSize: 1, font, callback: formatScore } },
             x: {
               afterBuildTicks: scale => { scale.ticks = monthTicks(scale.chart.data.labels, scale.chart.width) },
               ticks: {
@@ -1518,6 +1541,10 @@
 
     function updateCharts() {
       if (!barChart || !lineChart) return
+      applyChartTheme()
+      const highlightColor = themeColor('--accent')
+      const othersColor = themeColor('--chart-others')
+      const teamColor = themeColor('--text-soft')
       const { dates, people, team } = computeTrends()
 
       lineChart.data = {
@@ -1529,8 +1556,8 @@
               label: p.name,
               data: p.data,
               order: active ? 0 : 2,
-              borderColor: active ? HIGHLIGHT_COLOR : OTHERS_COLOR,
-              backgroundColor: active ? HIGHLIGHT_COLOR : OTHERS_COLOR,
+              borderColor: active ? highlightColor : othersColor,
+              backgroundColor: active ? highlightColor : othersColor,
               borderWidth: active ? 3 : 1.5,
               pointRadius: 0,
               pointHoverRadius: active ? 5 : 3
@@ -1540,8 +1567,8 @@
             label: 'Team average',
             data: team,
             order: 1,
-            borderColor: TEAM_COLOR,
-            backgroundColor: TEAM_COLOR,
+            borderColor: teamColor,
+            backgroundColor: teamColor,
             borderWidth: 1.5,
             borderDash: [6, 4],
             pointRadius: 0,
@@ -1557,7 +1584,7 @@
       const personStats = computeStandings(allScores)
       barChart.data.labels = personStats.map(p => p.name.split(' ')[0])
       barChart.data.datasets[0].data = personStats.map(p => +p.avg.toFixed(2))
-      barChart.data.datasets[0].backgroundColor = personStats.map(p => p.name === highlightedName ? HIGHLIGHT_COLOR : OTHERS_COLOR)
+      barChart.data.datasets[0].backgroundColor = personStats.map(p => p.name === highlightedName ? highlightColor : othersColor)
       barChart.update()
 
       renderNameChips(people)
@@ -1604,15 +1631,15 @@
     function renderLeaderboard(personStats) {
       const tbody = document.getElementById('leaderboard-body')
       tbody.innerHTML = personStats.map(p => {
-        const nameStyle = p.rank === 1 ? 'font-weight:700;color:#1B5E20' : 'color:#1A1A1A'
-        const avgStyle = p.avg <= 3.0 ? 'color:#1B5E20;font-weight:700' : p.avg <= 5.0 ? 'color:#E65100;font-weight:700' : 'color:#C62828;font-weight:700'
+        const nameStyle = p.rank === 1 ? 'font-weight:700;color:var(--good)' : 'color:var(--text)'
+        const avgStyle = p.avg <= 3.0 ? 'color:var(--good);font-weight:700' : p.avg <= 5.0 ? 'color:var(--okay);font-weight:700' : 'color:var(--bad);font-weight:700'
         const wins = (weekWins.find(w => w.name === p.name) || { wins: 0 }).wins
         return `<tr>
           <td>${rankBadge(p.rank)}</td>
           <td style="${nameStyle}">${escapeHtml(p.name)}</td>
           <td style="${avgStyle}">${p.avg.toFixed(1)}</td>
-          <td style="color:#767676">${p.count}</td>
-          <td style="color:#767676">${wins}</td>
+          <td style="color:var(--text-muted)">${p.count}</td>
+          <td style="color:var(--text-muted)">${wins}</td>
         </tr>`
       }).join('')
     }
@@ -1772,6 +1799,8 @@
         updateCharts()
       }
     }
+
+    window.addEventListener('themechange', updateCharts)
 
     //  Init
     function init() {

@@ -25,6 +25,10 @@
 
     - Scores are now solid coloured tiles, and they flip when you submit.
 
+- Dark mode
+
+    - There's a toggle at the top of the page now. It matches your device by default.
+
 - Date and weekend fixes
 
     - The site was running on UTC, so anything after 7pm (8pm in the summer) counted as the next day, and Friday night scores were getting rejected as weekend scores. It's all on Toronto time now.

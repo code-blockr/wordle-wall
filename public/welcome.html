@@ -4,13 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Digital Wordle Wall</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="/theme.css">
+  <script src="/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Open Sans', sans-serif;
-      background: #F2F2F2;
+      background: var(--page);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -22,6 +25,7 @@
       height: 64px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       padding: 0 32px;
       flex-shrink: 0;
     }
@@ -36,8 +40,8 @@
     }
 
     .card {
-      background: #fff;
-      border: 1px solid #E5E5E5;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 4px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.10);
       width: 100%;
@@ -82,7 +86,7 @@
 
     .subtitle {
       font-size: 14px;
-      color: #4B4B4B;
+      color: var(--text-soft);
       margin-bottom: 28px;
       line-height: 1.5;
     }
@@ -91,7 +95,7 @@
       display: block;
       font-size: 14px;
       font-weight: 600;
-      color: #1A1A1A;
+      color: var(--text);
       margin-bottom: 5px;
     }
 
@@ -101,9 +105,9 @@
       padding: 10px 36px 10px 14px;
       font-family: 'Open Sans', sans-serif;
       font-size: 15px;
-      color: #1A1A1A;
-      background-color: #fff;
-      border: 1px solid #CCCCCC;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
       border-radius: 4px;
       appearance: none;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23767676' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -113,8 +117,8 @@
     }
     select:focus {
       outline: none;
-      border-color: #00478F;
-      box-shadow: 0 0 0 3px #CCE0F5;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
     }
 
     input[type="text"],
@@ -124,16 +128,16 @@
       padding: 10px 14px;
       font-family: 'Open Sans', sans-serif;
       font-size: 15px;
-      color: #1A1A1A;
-      background: #fff;
-      border: 1px solid #CCCCCC;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
       border-radius: 4px;
     }
     input[type="text"]:focus,
     input[type="password"]:focus {
       outline: none;
-      border-color: #00478F;
-      box-shadow: 0 0 0 3px #CCE0F5;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
     }
 
     .field { margin-bottom: 20px; }
@@ -146,29 +150,29 @@
       font-size: 16px;
       font-weight: 600;
       color: #fff;
-      background: #00478F;
-      border: 2px solid #00478F;
+      background: var(--accent-fill);
+      border: 2px solid var(--accent-fill);
       border-radius: 4px;
       cursor: pointer;
       text-align: center;
     }
-    .btn-primary:hover { background: #003972; border-color: #003972; }
-    .btn-primary:focus { outline: none; box-shadow: 0 0 0 3px #CCE0F5; }
+    .btn-primary:hover { background: var(--accent-fill-hover); border-color: var(--accent-fill-hover); }
+    .btn-primary:focus { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
 
     .divider {
       display: flex;
       align-items: center;
       gap: 12px;
       margin: 20px 0;
-      color: #B8B8B8;
+      color: var(--text-divider);
       font-size: 13px;
     }
-    .divider span:not(.divider-text) { flex: 1; border-top: 1px solid #E5E5E5; }
+    .divider span:not(.divider-text) { flex: 1; border-top: 1px solid var(--border); }
 
     .btn-link {
       background: none;
       border: none;
-      color: #00478F;
+      color: var(--accent);
       font-family: 'Open Sans', sans-serif;
       font-size: 14px;
       font-weight: 600;
@@ -179,7 +183,7 @@
       text-align: center;
       width: 100%;
     }
-    .btn-link:hover { color: #003972; }
+    .btn-link:hover { color: var(--accent); }
 
     .hidden { display: none !important; }
 
@@ -213,6 +217,10 @@
       <source media="(max-width: 767px)" srcset="/img/ontario-logo--mobile.svg">
       <img src="/img/ontario-logo-white.svg" alt="Government of Ontario" style="height:50px;width:auto;display:block">
     </picture>
+    <button type="button" class="theme-toggle" onclick="toggleTheme()">
+      <span class="to-dark"><svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Switch to dark mode"><path d="M13.5 9.8A6 6 0 0 1 6.2 2.5a6 6 0 1 0 7.3 7.3z" fill="currentColor"/></svg></span>
+      <span class="to-light"><svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Switch to light mode"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    </button>
   </header>
 
   <main>
