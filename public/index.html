@@ -114,20 +114,30 @@
       min-width: 52px;
       height: 52px;
       border-radius: 4px;
-      border: 2px solid;
+      border: none;
       font-family: 'Open Sans', sans-serif;
-      font-size: 15px;
+      font-size: 18px;
       font-weight: 700;
       cursor: pointer;
       padding: 0 10px;
       transition: opacity 0.15s, transform 0.1s;
     }
     .score-btn:hover:not(:disabled) { opacity: 0.85; transform: translateY(-1px); }
-    .score-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+    .score-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
     .score-btn.selected {
-      outline: 3px solid currentColor;
+      opacity: 1;
+      outline: 3px solid #1A1A1A;
       outline-offset: 2px;
     }
+    .score-btn[data-score="FAILURE"] { min-width: 80px; font-size: 13px; }
+    .tile-1 { background: #1B5E20; color: #fff; }
+    .tile-2, .tile-3 { background: #2E7D32; color: #fff; }
+    .tile-4 { background: #8A6A00; color: #fff; }
+    .tile-5 { background: #B45309; color: #fff; }
+    .tile-6, .tile-FAILURE { background: #C62828; color: #fff; }
+    .score-message { color: #767676; font-size: 13px; }
+    .score-message:not(:empty) { margin-top: 10px; }
+    .score-message.error { color: #C62828; font-weight: 600; }
     .reset-link {
       background: none;
       border: none;
@@ -363,12 +373,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 28px;
-      height: 28px;
-      border-radius: 4px;
-      font-size: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 3px;
+      font-size: 15px;
       font-weight: 700;
-      padding: 0 6px;
     }
     .avg-chip {
       display: inline-flex;
@@ -382,6 +391,8 @@
       padding: 0 8px;
     }
     .empty-cell { color: #CCCCCC; font-size: 16px; }
+    .avg-games { display: block; font-size: 11px; color: #767676; margin-top: 2px; }
+    .grid-table .rank-badge { margin-right: 8px; }
 
     /*  Past weeks */
     .accordion-header {
@@ -407,11 +418,13 @@
     }
     .chevron.expanded { transform: rotate(90deg); }
     .accordion-body {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.4s ease;
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition: grid-template-rows 0.4s ease, visibility 0.4s;
     }
-    .accordion-body.expanded { max-height: 4000px; }
+    .accordion-body.expanded { grid-template-rows: 1fr; visibility: visible; }
+    .accordion-inner { min-height: 0; min-width: 0; overflow: hidden; }
     .past-week-label {
       font-size: 12px;
       font-weight: 600;
@@ -429,7 +442,9 @@
       grid-template-columns: 1fr 1fr;
       gap: 16px;
     }
+    .stat-section.full-width { grid-column: 1 / -1; }
     .stat-section {
+      min-width: 0;
       background: #F8F8F8;
       border: 1px solid #E5E5E5;
       border-radius: 4px;
@@ -458,8 +473,6 @@
     /*  Line chart toggle */
     .chart-toggle {
       display: flex;
-      gap: 0;
-      margin-bottom: 12px;
       border: 1px solid #CCCCCC;
       border-radius: 4px;
       overflow: hidden;
@@ -481,6 +494,95 @@
       color: #fff;
     }
     .toggle-btn:hover:not(.active) { background: #F2F2F2; }
+    .toggle-btn:focus-visible { outline: 2px solid #1A1A1A; outline-offset: -3px; }
+    .trend-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .name-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .name-chip {
+      background: #fff;
+      border: 1px solid #CCCCCC;
+      border-radius: 16px;
+      color: #4B4B4B;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+    .name-chip:hover { border-color: #00478F; color: #00478F; }
+    .name-chip.active { background: #00478F; border-color: #00478F; color: #fff; }
+    .trend-readout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+      font-size: 13px;
+      color: #4B4B4B;
+      margin-bottom: 12px;
+    }
+    .trend-readout strong { color: #1A1A1A; font-size: 15px; }
+    .line-key {
+      display: inline-block;
+      width: 20px;
+      margin-right: 6px;
+      vertical-align: middle;
+      border-top: 3px solid #00478F;
+    }
+    .line-key.team { border-top: 2px dashed #4B4B4B; }
+    .line-key.others { border-top: 2px solid #BDBDBD; }
+    .trend-canvas { position: relative; height: 300px; }
+    .bar-section { display: flex; flex-direction: column; }
+    .bar-canvas { position: relative; flex: 1; min-height: 240px; }
+    .bar-canvas canvas { position: absolute; inset: 0; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 20px;
+    }
+    .stats-row .card { min-width: 0; }
+    .my-tiles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .my-tile-label { font-size: 12px; color: #767676; }
+    .my-tile-value {
+      font-family: 'Raleway', sans-serif;
+      font-variant-numeric: lining-nums;
+      font-size: 26px;
+      font-weight: 700;
+      color: #1A1A1A;
+      line-height: 1.3;
+    }
+    .my-tile-sub { font-size: 11px; color: #767676; }
+    .guess-title { font-size: 12px; font-weight: 600; color: #4B4B4B; margin-bottom: 8px; }
+    .guess-row {
+      display: grid;
+      grid-template-columns: 14px 1fr;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4B4B4B;
+      margin-bottom: 4px;
+    }
+    .guess-track { display: flex; align-items: center; gap: 6px; padding-right: 32px; }
+    .guess-bar { height: 18px; min-width: 3px; background: #787C7E; border-radius: 0 3px 3px 0; }
+    .guess-row.latest .guess-bar { background: #2E7D32; }
+    .guess-note { font-size: 11px; color: #767676; margin-top: 8px; }
+    .award { display: flex; gap: 14px; align-items: center; padding: 12px 0; }
+    .award + .award { border-top: 1px solid #F2F2F2; }
+    .award-icon { font-size: 24px; line-height: 1; }
+    .award-title { font-size: 12px; color: #767676; }
+    .award-name { font-size: 15px; font-weight: 700; color: #1A1A1A; }
+    .award-detail { font-size: 12px; color: #767676; }
+    .muted-note { color: #767676; font-size: 14px; }
 
     /*  Leaderboard */
     .lb-table {
@@ -573,12 +675,22 @@
       main { padding: 16px; }
       .ontario-header { padding: 0 16px; }
       .sub-header { padding: 0 16px; }
-      .stats-content { grid-template-columns: 1fr; }
+      .stats-content { grid-template-columns: 1fr; padding: 16px; }
+      .stats-row { grid-template-columns: 1fr; gap: 0; }
+      .my-tiles { grid-template-columns: repeat(2, 1fr); }
+      .trend-canvas { height: 260px; }
+      .grid-table th, .grid-table td { padding-left: 2px; padding-right: 2px; }
+      .grid-table th.col-member, .grid-table td.col-member { padding-left: 8px; }
+      .grid-table .rank-badge { margin-right: 4px; }
+      .grid-table .avg-chip { min-width: 0; padding: 0 6px; }
+      .grid-table .you-label { display: none; }
+      .day-date, .avg-sub { font-size: 10px; white-space: nowrap; }
+      .score-chip { width: 28px; height: 28px; font-size: 13px; }
       footer { padding: 20px 16px; }
       #current-date { display: none; }
       .sub-header-date--mobile { display: inline; }
       .score-buttons { column-gap: 6px; row-gap: 12px; }
-      .score-btn { flex: 1 1 0; min-width: 0; height: 44px; font-size: 13px; }
+      .score-btn { flex: 1 1 0; min-width: 0; height: 44px; font-size: 16px; padding: 0; }
       .score-btn[data-score="FAILURE"] { min-width: 0; }
       .label-full { display: none; }
       .label-short { display: inline; }
@@ -621,15 +733,17 @@
     <div class="card card-body" id="score-card">
       <h2 class="section-title" id="score-card-title">Your score for today</h2>
       <div class="score-buttons" id="score-buttons">
-        <button class="score-btn" data-score="1" style="background:#E8F5E9;color:#1B5E20;border-color:#1B5E20" onclick="submitScore('1')">1</button>
-        <button class="score-btn" data-score="2" style="background:#E8F5E9;color:#2E7D32;border-color:#2E7D32" onclick="submitScore('2')">2</button>
-        <button class="score-btn" data-score="3" style="background:#E8F5E9;color:#2E7D32;border-color:#2E7D32" onclick="submitScore('3')">3</button>
-        <button class="score-btn" data-score="4" style="background:#FFF3E0;color:#E65100;border-color:#E65100" onclick="submitScore('4')">4</button>
-        <button class="score-btn" data-score="5" style="background:#FFF3E0;color:#EF6C00;border-color:#EF6C00" onclick="submitScore('5')">5</button>
-        <button class="score-btn" data-score="6" style="background:#FFEBEE;color:#C62828;border-color:#C62828" onclick="submitScore('6')">6</button>
-        <button class="score-btn" data-score="FAILURE" style="background:#FFEBEE;color:#C62828;border-color:#C62828;min-width:80px;font-size:13px" onclick="submitScore('FAILURE')"><span class="label-full">Failure</span><span class="label-short">FAIL</span></button>
+        <button class="score-btn tile-1" data-score="1" onclick="submitScore('1')">1</button>
+        <button class="score-btn tile-2" data-score="2" onclick="submitScore('2')">2</button>
+        <button class="score-btn tile-3" data-score="3" onclick="submitScore('3')">3</button>
+        <button class="score-btn tile-4" data-score="4" onclick="submitScore('4')">4</button>
+        <button class="score-btn tile-5" data-score="5" onclick="submitScore('5')">5</button>
+        <button class="score-btn tile-6" data-score="6" onclick="submitScore('6')">6</button>
+        <button class="score-btn tile-FAILURE" data-score="FAILURE" onclick="submitScore('FAILURE')"><span class="label-full">Failure</span><span class="label-short">FAIL</span></button>
         <button class="btn-paste" onclick="openPasteModal()">Paste Wordle Share Card</button>
       </div>
+      <p class="score-message" id="weekend-note" hidden>Score entry is closed on weekends.</p>
+      <p class="score-message" id="score-message" role="status"></p>
       <button class="reset-link" id="reset-btn" onclick="resetScore()">Reset my score for today</button>
       <span class="wordle-link" id="wordle-link">Haven't done wordle yet today? <a href="https://www.nytimes.com/games/wordle/index.html" target="_blank" rel="noopener">Here's the link</a></span>
     </div>
@@ -637,25 +751,20 @@
     <!-- Week grid -->
     <div class="card">
       <div class="card-head">
-        <h2 class="section-title">This Week</h2>
+        <h2 class="section-title">This Week <span style="font-size:12px;font-weight:400;color:#767676">- the lower the average, the better</span></h2>
       </div>
       <div id="week-grid-container"></div>
     </div>
 
-    <!-- Weekly Leaderboard -->
-    <div class="card card-body">
-      <h2 class="section-title">Weekly Leaderboard <span style="font-size:12px;font-weight:400;color:#767676">- the lower the average, the better</span></h2>
-      <table class="lb-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Member</th>
-            <th>Avg score</th>
-            <th>Games</th>
-          </tr>
-        </thead>
-        <tbody id="weekly-leaderboard-body"></tbody>
-      </table>
+    <div class="stats-row">
+      <div class="card card-body">
+        <h2 class="section-title">Your stats</h2>
+        <div id="my-stats"></div>
+      </div>
+      <div class="card card-body">
+        <h2 class="section-title">Team awards</h2>
+        <div id="awards"></div>
+      </div>
     </div>
 
     <!-- View Stats accordion -->
@@ -667,34 +776,39 @@
         </svg>
       </div>
       <div class="accordion-body" id="stats-body">
+        <div class="accordion-inner">
         <div class="stats-content">
-          <div class="stat-section">
-            <div class="stat-label">All-time average score <span style="font-size:12px;font-weight:400;color:#767676">- lower averages, taller bars</span></div>
-            <canvas id="bar-chart"></canvas>
-          </div>
-          <div class="stat-section">
-            <div class="stat-label">Score trends over time <span style="font-size:12px;font-weight:400;color:#767676">- lower average, higher points</span></div>
-            <div class="chart-toggle">
-              <button class="toggle-btn active" id="toggle-daily" onclick="setChartMode('daily')">Daily</button>
-              <button class="toggle-btn" id="toggle-weekly" onclick="setChartMode('weekly')">Weekly</button>
+          <div class="stat-section full-width">
+            <div class="stat-label">Score trends over time <span style="font-size:12px;font-weight:400;color:#767676">- average of each person's last 10 games, higher is better</span></div>
+            <div class="trend-controls">
+              <div class="chart-toggle">
+                <button class="toggle-btn active" data-range="recent" aria-pressed="true" onclick="setTrendRange('recent')">Last 8 weeks</button>
+                <button class="toggle-btn" data-range="all" aria-pressed="false" onclick="setTrendRange('all')">All time</button>
+              </div>
+              <div class="name-chips" id="name-chips" role="group" aria-label="Highlight a player"></div>
             </div>
-            <canvas id="line-chart"></canvas>
+            <div class="trend-readout" id="trend-readout"></div>
+            <div class="trend-canvas"><canvas id="line-chart" role="img"></canvas></div>
           </div>
-        </div>
-        <div class="stat-section" style="margin-top:8px">
-          <div class="stat-label">All-Time Leaderboard</div>
-          <table class="lb-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Member</th>
-                <th>Avg score</th>
-                <th>Games</th>
-                <th>Week Wins</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboard-body"></tbody>
-          </table>
+          <div class="stat-section bar-section">
+            <div class="stat-label">All-time average score <span style="font-size:12px;font-weight:400;color:#767676">- lower averages, taller bars</span></div>
+            <div class="bar-canvas"><canvas id="bar-chart" role="img" aria-label="Bar chart of all-time average scores, also listed in the All-Time Leaderboard"></canvas></div>
+          </div>
+          <div class="stat-section">
+            <div class="stat-label">All-Time Leaderboard</div>
+            <table class="lb-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Member</th>
+                  <th>Avg score</th>
+                  <th>Games</th>
+                  <th>Week Wins</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body"></tbody>
+            </table>
+          </div>
         </div>
         <div class="past-weeks-accordion-header" onclick="togglePastWeeks()">
           <h2 class="section-title" style="margin-bottom:0;font-size:14px">Past weeks</h2>
@@ -702,7 +816,8 @@
             <path d="M6 4l4 4-4 4" stroke="#767676" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <div class="accordion-body" id="past-weeks-body"></div>
+        <div class="accordion-body" id="past-weeks-body"><div class="accordion-inner" id="past-weeks-list"></div></div>
+        </div>
       </div>
     </div>
 
@@ -750,32 +865,51 @@
     let allScores = []
     let barChart = null
     let lineChart = null
-    let chartMode = 'daily'
+    let trendRange = 'recent'
+    let highlightedName = ''
     let chartsInitialized = false
 
-    const PERSON_COLORS = ['#00478F', '#1B5E20', '#E65100', '#551A8B', '#C62828', '#006064', '#E91E63', '#37474F']
+    const TEAM_TIME_ZONE = 'America/Toronto'
+    const ROLLING_GAMES = 10
+    const MIN_GAMES = 3
+    const TREND_WEEKS = 8
+    const ACTIVE_DAYS = 14
+    const HIGHLIGHT_COLOR = '#00478F'
+    const OTHERS_COLOR = '#BDBDBD'
+    const TEAM_COLOR = '#4B4B4B'
 
     //  Helpers 
     function titleCase(str) {
       return str.trim().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ')
     }
 
-    function getMondayOf(isoDate) {
-      const d = new Date(isoDate + 'T00:00:00')
-      const dow = d.getDay()
-      const offset = dow === 0 ? -6 : 1 - dow
-      d.setDate(d.getDate() + offset)
+    function addDays(isoDate, days) {
+      const d = new Date(isoDate + 'T00:00:00Z')
+      d.setUTCDate(d.getUTCDate() + days)
       return d.toISOString().slice(0, 10)
     }
 
+    function weekdayOf(isoDate) {
+      return new Date(isoDate + 'T00:00:00Z').getUTCDay()
+    }
+
+    function getMondayOf(isoDate) {
+      const dow = weekdayOf(isoDate)
+      return addDays(isoDate, dow === 0 ? -6 : 1 - dow)
+    }
+
     function getWeekDates(mondayISO) {
-      const dates = []
-      for (let i = 0; i < 5; i++) {
-        const d = new Date(mondayISO + 'T00:00:00')
-        d.setDate(d.getDate() + i)
-        dates.push(d.toISOString().slice(0, 10))
-      }
-      return dates
+      return [0, 1, 2, 3, 4].map(i => addDays(mondayISO, i))
+    }
+
+    function average(nums) {
+      return nums.reduce((a, b) => a + b, 0) / nums.length
+    }
+
+    function joinNames(names) {
+      return names.length > 1
+        ? names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1]
+        : names[0]
     }
 
     function formatDateShort(isoDate) {
@@ -798,17 +932,13 @@
       return score === 'FAILURE' ? 7 : parseInt(score, 10)
     }
 
-    function isWeekend() {
-      const d = new Date().getDay()
-      return d === 0 || d === 6
+    function isWeekendDate(isoDate) {
+      const dow = weekdayOf(isoDate)
+      return dow === 0 || dow === 6
     }
 
-    function scoreChipStyle(score) {
-      if (score === 'FAILURE') return 'background:#FFEBEE;color:#C62828'
-      const n = parseInt(score, 10)
-      if (n <= 3) return `background:#E8F5E9;color:${n === 1 ? '#1B5E20' : '#2E7D32'}`
-      if (n <= 5) return `background:#FFF3E0;color:${n === 4 ? '#E65100' : '#EF6C00'}`
-      return 'background:#FFEBEE;color:#C62828'
+    function isWeekend() {
+      return isWeekendDate(today())
     }
 
     function avgChipStyle(avg) {
@@ -817,8 +947,13 @@
       return 'background:#FFEBEE;color:#C62828'
     }
 
+    // Always Toronto's date. Keep in step with lib/dates.js
     function today() {
-      return new Date().toISOString().slice(0, 10)
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: TEAM_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date())
+      const get = type => parts.find(p => p.type === type).value
+      return `${get('year')}-${get('month')}-${get('day')}`
     }
 
     let selectedDate = today()
@@ -837,6 +972,10 @@
       return `${weekday}, ${month} ${ordinal(d.getDate())}`
     }
 
+    function formatWeekday(isoDate) {
+      return new Date(isoDate + 'T00:00:00').toLocaleDateString('en-CA', { weekday: 'long' })
+    }
+
     function dayLabel(isoDate) {
       const d = new Date(isoDate + 'T00:00:00')
       return d.toLocaleDateString('en-CA', { weekday: 'short' })
@@ -851,32 +990,56 @@
     //  Date selection 
     function selectDate(date) {
       selectedDate = date
+      showScoreMessage('')
       renderScoreButtons()
       renderWeekGrid()
       document.getElementById('score-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     }
 
     //  Score submission 
-    async function submitScore(score) {
-      const res = await fetch('/api/score', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: userName, score, date: selectedDate })
-      })
-      if (res.ok) {
-        await refreshData()
+    function showScoreMessage(text) {
+      const el = document.getElementById('score-message')
+      el.textContent = text
+      el.classList.toggle('error', Boolean(text))
+    }
+
+    async function sendScore(method, payload) {
+      showScoreMessage('')
+      try {
+        const res = await fetch('/api/score', {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: userName, date: selectedDate, ...payload })
+        })
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}))
+          showScoreMessage(`That didn't save: ${body.error || 'something went wrong'}`)
+          return false
+        }
+      } catch (_) {
+        showScoreMessage("That didn't save. Check your connection and try again.")
+        return false
       }
+      await refreshData()
+      return true
+    }
+
+    async function submitScore(score) {
+      const date = selectedDate
+      if (await sendScore('POST', { score })) flipTiles(date)
     }
 
     async function resetScore() {
-      const res = await fetch('/api/score', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: userName, date: selectedDate })
-      })
-      if (res.ok) {
-        await refreshData()
-      }
+      await sendScore('DELETE', {})
+    }
+
+    function flipTiles(date) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const tiles = document.querySelectorAll(`.score-btn.selected, .my-row td[data-date="${date}"] .score-chip`)
+      tiles.forEach(tile => tile.animate(
+        [{ transform: 'rotateX(0)' }, { transform: 'rotateX(90deg)' }, { transform: 'rotateX(0)' }],
+        { duration: 500, easing: 'ease-in-out' }
+      ))
     }
 
     function renderScoreButtons() {
@@ -891,6 +1054,12 @@
       title.textContent = selectedDate === todayISO
         ? 'Your score for today'
         : `Your score for ${formatDateForTitle(selectedDate)}`
+      resetBtn.textContent = selectedDate === todayISO
+        ? 'Reset my score for today'
+        : `Reset my score for ${formatWeekday(selectedDate)}`
+
+      const closed = isWeekend()
+      document.getElementById('weekend-note').hidden = !closed
 
       if (myScore) {
         btns.forEach(btn => {
@@ -898,14 +1067,14 @@
           btn.classList.toggle('selected', btn.dataset.score === myScore.score)
         })
         pasteBtn.disabled = true
-        resetBtn.classList.add('visible')
+        resetBtn.classList.toggle('visible', !closed)
         wordleLink.classList.remove('visible')
       } else {
         btns.forEach(btn => {
-          btn.disabled = false
+          btn.disabled = closed
           btn.classList.remove('selected')
         })
-        pasteBtn.disabled = false
+        pasteBtn.disabled = closed
         resetBtn.classList.remove('visible')
         if (selectedDate === todayISO) {
           wordleLink.classList.add('visible')
@@ -916,11 +1085,11 @@
     }
 
     //  Week grid 
-    function buildWeekGrid(scores, mondayISO, todayISO, showYou) {
+    function buildWeekGrid(scores, mondayISO, todayISO, isCurrentWeek) {
       const weekDates = getWeekDates(mondayISO)
-      const names = [...new Set(scores.map(s => s.name))].sort()
+      const standings = computeStandings(scores)
 
-      if (names.length === 0) {
+      if (standings.length === 0) {
         return '<p style="padding:20px 24px;color:#767676;font-size:14px">No scores yet this week.</p>'
       }
 
@@ -930,12 +1099,13 @@
         scoreMap[s.name][s.date] = s.score
       })
 
+      const canPickDays = isCurrentWeek && !isWeekend()
       let html = '<table class="grid-table"><thead><tr>'
       html += '<th class="col-member">Member</th>'
 
       weekDates.forEach(date => {
         const isToday = date === todayISO
-        const isPast = date <= todayISO
+        const isPast = canPickDays && date <= todayISO
         const isSelected = date === selectedDate
         const classes = [isToday ? 'col-today' : '', isSelected ? 'col-selected' : '', isPast ? 'clickable-date' : ''].filter(Boolean).join(' ')
         html += `<th class="${classes}"${isPast ? ` onclick="selectDate('${date}')"` : ''}>`
@@ -946,40 +1116,34 @@
         html += '</th>'
       })
 
-      html += '<th class="col-avg"><span class="avg-label">Wk avg</span><span class="avg-sub">Mon–today</span></th>'
+      html += `<th class="col-avg"><span class="avg-label">Wk avg</span><span class="avg-sub">${isCurrentWeek ? 'Mon-today' : 'Mon-Fri'}</span></th>`
       html += '</tr></thead><tbody>'
 
-      names.forEach(name => {
-        const isMe = showYou && name === userName
+      standings.forEach(({ name, avg, count, rank }) => {
+        const isMe = isCurrentWeek && name === userName
         html += `<tr class="${isMe ? 'my-row' : ''}">`
-        html += `<td class="col-member">${escapeHtml(name)}`
+        html += `<td class="col-member">${rankBadge(rank)}${escapeHtml(name)}`
         if (isMe) html += '<span class="you-label">(you)</span>'
         html += '</td>'
 
-        let vals = []
         weekDates.forEach(date => {
           const isToday = date === todayISO
-          const isPast = date <= todayISO
+          const isPast = canPickDays && date <= todayISO
           const isSelected = date === selectedDate
           const score = scoreMap[name] && scoreMap[name][date]
           const classes = [isToday ? 'col-today' : '', isSelected ? 'col-selected' : '', isMe && isPast ? 'clickable-date' : ''].filter(Boolean).join(' ')
-          html += `<td class="${classes}"${isMe && isPast ? ` onclick="selectDate('${date}')"` : ''}>`
+          html += `<td class="${classes}" data-date="${date}"${isMe && isPast ? ` onclick="selectDate('${date}')"` : ''}>`
           if (score) {
-            html += `<span class="score-chip" style="${scoreChipStyle(score)}">${escapeHtml(score === 'FAILURE' ? 'F' : score)}</span>`
-            vals.push(scoreToNum(score))
+            html += `<span class="score-chip tile-${escapeHtml(score)}">${escapeHtml(score === 'FAILURE' ? 'F' : score)}</span>`
           } else {
-            html += '<span class="empty-cell">–</span>'
+            html += '<span class="empty-cell">-</span>'
           }
           html += '</td>'
         })
 
         html += '<td class="col-avg">'
-        if (vals.length > 0) {
-          const avg = vals.reduce((a, b) => a + b, 0) / vals.length
-          html += `<span class="avg-chip" style="${avgChipStyle(avg)}">${avg.toFixed(1)}</span>`
-        } else {
-          html += '<span class="empty-cell">–</span>'
-        }
+        html += `<span class="avg-chip" style="${avgChipStyle(avg)}">${avg.toFixed(1)}</span>`
+        html += `<span class="avg-games">${count} ${count === 1 ? 'game' : 'games'}</span>`
         html += '</td></tr>'
       })
 
@@ -998,7 +1162,7 @@
     function renderPastWeeks() {
       const todayISO = today()
       const currentMonday = getMondayOf(todayISO)
-      const body = document.getElementById('past-weeks-body')
+      const body = document.getElementById('past-weeks-list')
 
       const weekMap = {}
       allScores.forEach(s => {
@@ -1017,9 +1181,6 @@
 
       let html = ''
       pastMondays.forEach(mon => {
-        const friDate = new Date(mon + 'T00:00:00')
-        friDate.setDate(friDate.getDate() + 4)
-        const fri = friDate.toISOString().slice(0, 10)
         html += `<div class="past-week-label">Week of ${formatDateShort(mon)}</div>`
         html += buildWeekGrid(weekMap[mon], mon, todayISO, false)
       })
@@ -1063,222 +1224,341 @@
         }
         setTimeout(() => {
           const headerTop = document.querySelector('.stats-accordion-header').getBoundingClientRect().top
-          smoothScrollTo(window.scrollY + headerTop, 1200)
+          const stickyBottom = document.querySelector('.sub-header').getBoundingClientRect().bottom
+          smoothScrollTo(window.scrollY + headerTop - stickyBottom, 1200)
         }, 50)
       }
     }
 
-    function computePersonStats() {
-      const stats = {}
-      allScores.forEach(s => {
-        if (!stats[s.name]) stats[s.name] = { total: 0, count: 0 }
-        stats[s.name].total += scoreToNum(s.score)
-        stats[s.name].count++
-      })
-      return Object.entries(stats)
-        .map(([name, { total, count }]) => ({ name, avg: total / count, count }))
-        .sort((a, b) => a.avg - b.avg)
-    }
-
-    function computeWeeklyStats() {
+    function computeStandings(scores) {
       const byName = {}
-      weekScores.forEach(s => {
-        if (!byName[s.name]) byName[s.name] = { total: 0, count: 0 }
-        byName[s.name].total += scoreToNum(s.score)
-        byName[s.name].count++
+      scores.forEach(s => {
+        if (!byName[s.name]) byName[s.name] = []
+        byName[s.name].push(scoreToNum(s.score))
       })
-      return Object.entries(byName)
-        .map(([name, { total, count }]) => ({ name, avg: total / count, count }))
-        .sort((a, b) => a.avg - b.avg)
+      const people = Object.entries(byName)
+        .map(([name, nums]) => ({ name, avg: average(nums), count: nums.length }))
+        .sort((a, b) => a.avg - b.avg || b.count - a.count || a.name.localeCompare(b.name))
+      return people.map(p => ({ ...p, rank: 1 + people.filter(other => other.avg < p.avg).length }))
     }
 
-    function renderWeeklyLeaderboard() {
-      const weeklyStats = computeWeeklyStats()
-      const rankStyle = (i) => {
-        if (i === 0) return 'background:#FFF9C4;color:#F9A825'
-        if (i === 1) return 'background:#F5F5F5;color:#757575'
-        if (i === 2) return 'background:#FBE9E7;color:#BF360C'
-        return ''
+    function rankBadge(rank) {
+      const styles = {
+        1: 'background:#FFE082;color:#5D4037',
+        2: 'background:#E0E0E0;color:#424242',
+        3: 'background:#F0C3A5;color:#6D2C0B'
       }
-      const tbody = document.getElementById('weekly-leaderboard-body')
-      if (!tbody) return
-      tbody.innerHTML = weeklyStats.map((p, i) => {
-        const rankHtml = i < 3
-          ? `<span class="rank-badge" style="${rankStyle(i)}">${i + 1}</span>`
-          : `<span style="color:#767676;font-size:12px">${i + 1}</span>`
-        const nameStyle = i === 0 ? 'font-weight:700;color:#1B5E20' : 'color:#1A1A1A'
-        const avgStyle = p.avg <= 3.0 ? 'color:#1B5E20;font-weight:700' : p.avg <= 5.0 ? 'color:#E65100;font-weight:700' : 'color:#C62828;font-weight:700'
-        return `<tr>
-          <td>${rankHtml}</td>
-          <td style="${nameStyle}">${escapeHtml(p.name)}</td>
-          <td style="${avgStyle}">${p.avg.toFixed(1)}</td>
-          <td style="color:#767676">${p.count}</td>
-        </tr>`
-      }).join('')
+      return `<span class="rank-badge" style="${styles[rank] || 'color:#767676'}">${rank}</span>`
+    }
+
+    function scoresFor(name) {
+      return allScores.filter(s => s.name === name)
+    }
+
+    // Only counts weekdays when someone played, so holidays don't break streaks
+    function computeStreaks(name) {
+      const mine = new Map(scoresFor(name).map(s => [s.date, s.score]))
+      const teamDates = [...new Set(allScores.map(s => s.date))].filter(d => !isWeekendDate(d)).sort()
+      let current = 0
+      let longest = 0
+      teamDates.forEach(date => {
+        const score = mine.get(date)
+        if (score && score !== 'FAILURE') {
+          current++
+          longest = Math.max(longest, current)
+        } else if (score || date !== today()) {
+          current = 0
+        }
+      })
+      return { current, longest }
+    }
+
+    function computeBestWeek(name) {
+      const weeks = {}
+      scoresFor(name).forEach(s => {
+        const mon = getMondayOf(s.date)
+        if (!weeks[mon]) weeks[mon] = []
+        weeks[mon].push(scoreToNum(s.score))
+      })
+      return Object.entries(weeks)
+        .filter(([, nums]) => nums.length >= MIN_GAMES)
+        .map(([monday, nums]) => ({ monday, avg: average(nums) }))
+        .sort((a, b) => a.avg - b.avg || b.monday.localeCompare(a.monday))[0]
+    }
+
+    function renderMyStats() {
+      const container = document.getElementById('my-stats')
+      const mine = scoresFor(userName)
+      if (mine.length === 0) {
+        container.innerHTML = '<p class="muted-note">Log your first score to start your stats.</p>'
+        return
+      }
+
+      const streaks = computeStreaks(userName)
+      const best = computeBestWeek(userName)
+      const tiles = [
+        ['Current streak', streaks.current, `Longest: ${streaks.longest}`],
+        ['Average', average(mine.map(s => scoreToNum(s.score))).toFixed(1), 'All time'],
+        ['Best week', best ? best.avg.toFixed(1) : '-', best ? `Week of ${formatDateShort(best.monday)}` : `Needs ${MIN_GAMES} games in a week`],
+        ['Games played', mine.length, `Since ${formatDateShort(mine[0].date)}`]
+      ]
+
+      const latest = mine[mine.length - 1].score
+      const counts = ['1', '2', '3', '4', '5', '6', 'FAILURE']
+        .map(score => ({ score, count: mine.filter(s => s.score === score).length }))
+      const most = Math.max(...counts.map(c => c.count))
+
+      container.innerHTML = `
+        <div class="my-tiles">${tiles.map(([label, value, sub]) => `
+          <div>
+            <div class="my-tile-label">${label}</div>
+            <div class="my-tile-value">${value}</div>
+            <div class="my-tile-sub">${sub}</div>
+          </div>`).join('')}
+        </div>
+        <div class="guess-title">Guess distribution</div>
+        ${counts.map(({ score, count }) => `
+          <div class="guess-row${score === latest ? ' latest' : ''}">
+            <span>${score === 'FAILURE' ? 'F' : score}</span>
+            <div class="guess-track"><div class="guess-bar" style="width:${count / most * 100}%"></div><span>${count}</span></div>
+          </div>`).join('')}
+        <p class="guess-note">Green is your latest score. A streak ends on a failure or a missed weekday. Weekdays when nobody played don't count.</p>`
+    }
+
+    function isActive(name) {
+      const mine = scoresFor(name)
+      const latest = allScores[allScores.length - 1].date
+      return mine[mine.length - 1].date >= addDays(latest, -ACTIVE_DAYS)
+    }
+
+    function findLeaders(entries) {
+      const best = Math.max(0, ...entries.map(e => e.value))
+      return best > 0 ? entries.filter(e => e.value === best) : []
+    }
+
+    function renderAwards() {
+      const names = [...new Set(allScores.map(s => s.name))].sort()
+
+      const improvement = names.filter(isActive).map(name => {
+        const nums = scoresFor(name).map(s => scoreToNum(s.score))
+        if (nums.length < ROLLING_GAMES * 2) return { name, value: 0 }
+        const before = average(nums.slice(-ROLLING_GAMES * 2, -ROLLING_GAMES))
+        const now = average(nums.slice(-ROLLING_GAMES))
+        return { name, value: +(before - now).toFixed(1) }
+      })
+      const streaks = names.map(name => ({ name, value: computeStreaks(name).longest }))
+      const threes = names.map(name => ({ name, value: scoresFor(name).filter(s => s.score === '3').length }))
+
+      const awards = [
+        ['📈', 'Most improved', findLeaders(improvement), v => `${v.toFixed(1)} better over their last ${ROLLING_GAMES} games than the ${ROLLING_GAMES} before`],
+        ['🔥', 'Longest streak', findLeaders(streaks), v => `${v} ${v === 1 ? 'game' : 'games'} in a row`],
+        ['🎯', 'Most 3s', findLeaders(threes), v => `${v} so far`]
+      ]
+
+      document.getElementById('awards').innerHTML = awards.map(([icon, title, leaders, describe]) => `
+        <div class="award">
+          <span class="award-icon" aria-hidden="true">${icon}</span>
+          <div>
+            <div class="award-title">${title}</div>
+            <div class="award-name">${leaders.length ? escapeHtml(joinNames(leaders.map(l => l.name))) : 'Up for grabs'}</div>
+            <div class="award-detail">${leaders.length ? describe(leaders[0].value) : 'Not enough games yet'}</div>
+          </div>
+        </div>`).join('')
     }
 
     function initCharts() {
-      const personStats = computePersonStats()
+      const font = { size: 11, family: 'Open Sans' }
+      const formatScore = v => v === 7 ? 'Fail' : v
 
-      // Bar chart
-      const barCtx = document.getElementById('bar-chart').getContext('2d')
-      const sortedNames = [...new Set(allScores.map(s => s.name))].sort()
-      const barColors = personStats.map(p => PERSON_COLORS[sortedNames.indexOf(p.name) % PERSON_COLORS.length])
-      barChart = new Chart(barCtx, {
+      barChart = new Chart(document.getElementById('bar-chart'), {
         type: 'bar',
-        data: {
-          labels: personStats.map(p => p.name.split(' ')[0]),
-          datasets: [{
-            data: personStats.map(p => +p.avg.toFixed(2)),
-            backgroundColor: barColors,
-            borderRadius: 3,
-            base: 7,
-          }]
-        },
+        data: { labels: [], datasets: [{ data: [], borderRadius: 4, maxBarThickness: 24, base: 7 }] },
         options: {
+          maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: {
-              min: 1, max: 7, reverse: true,
-              ticks: { stepSize: 1, font: { size: 10, family: 'Open Sans' }, callback: v => v === 7 ? 'Fail' : v },
-              grid: { color: '#E5E5E5' }
-            },
-            x: { ticks: { font: { size: 10, family: 'Open Sans' } }, grid: { display: false } }
-          },
-          maintainAspectRatio: true,
-          aspectRatio: 2,
+            y: { min: 1, max: 7, reverse: true, ticks: { stepSize: 1, font, callback: formatScore }, grid: { color: '#E5E5E5' } },
+            x: { ticks: { font }, grid: { display: false } }
+          }
         }
       })
 
-      // Line chart
-      const lineCtx = document.getElementById('line-chart').getContext('2d')
-      const lineData = buildLineChartData(chartMode)
-      lineChart = new Chart(lineCtx, {
+      const crosshair = {
+        id: 'crosshair',
+        beforeDatasetsDraw(chart) {
+          const [active] = chart.getActiveElements()
+          if (!active) return
+          const { ctx, chartArea } = chart
+          ctx.save()
+          ctx.strokeStyle = '#767676'
+          ctx.lineWidth = 1
+          ctx.beginPath()
+          ctx.moveTo(active.element.x, chartArea.top)
+          ctx.lineTo(active.element.x, chartArea.bottom)
+          ctx.stroke()
+          ctx.restore()
+        }
+      }
+
+      lineChart = new Chart(document.getElementById('line-chart'), {
         type: 'line',
-        data: lineData,
-        options: lineChartOptions()
+        data: { labels: [], datasets: [] },
+        plugins: [crosshair],
+        options: {
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              itemSort: (a, b) => a.dataset.order - b.dataset.order || a.parsed.y - b.parsed.y,
+              callbacks: {
+                label: item => `${item.parsed.y.toFixed(1)}  ${item.dataset.label}`,
+                labelColor: item => ({ borderColor: item.dataset.borderColor, backgroundColor: item.dataset.borderColor })
+              }
+            }
+          },
+          scales: {
+            y: { reverse: true, ticks: { stepSize: 1, font, callback: formatScore }, grid: { color: '#E5E5E5' } },
+            x: { ticks: { font, maxRotation: 0, autoSkipPadding: 24 }, grid: { display: false } }
+          }
+        }
       })
 
+      updateCharts()
     }
 
-    function lineChartOptions() {
-      return {
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: { font: { size: 10, family: 'Open Sans' }, boxWidth: 12, padding: 8 }
-          }
-        },
-        scales: {
-          y: {
-            min: 1, max: 7, reverse: true,
-            ticks: { stepSize: 1, font: { size: 10, family: 'Open Sans' }, callback: v => v === 7 ? 'Fail' : v },
-            grid: { color: '#E5E5E5' }
-          },
-          x: {
-            ticks: { font: { size: 10, family: 'Open Sans' }, maxRotation: 45 },
-            grid: { display: false }
-          }
-        },
-        elements: { point: { radius: 1 }, line: { tension: 0.3 } },
-        spanGaps: false,
-        maintainAspectRatio: true,
-        aspectRatio: 1.8,
-      }
-    }
+    // Each point is the average of that person's last 10 games
+    function computeTrends() {
+      const allDates = [...new Set(allScores.map(s => s.date))].sort()
+      const start = trendRange === 'recent' ? addDays(getMondayOf(today()), -7 * (TREND_WEEKS - 1)) : ''
+      const dates = allDates.filter(d => d >= start)
 
-    function buildLineChartData(mode) {
-      const names = [...new Set(allScores.map(s => s.name))].sort()
-
-      if (mode === 'daily') {
-        const dates = [...new Set(allScores.map(s => s.date))].sort()
-        const scoreByNameDate = {}
-        allScores.forEach(s => {
-          if (!scoreByNameDate[s.name]) scoreByNameDate[s.name] = {}
-          scoreByNameDate[s.name][s.date] = scoreToNum(s.score)
+      const people = [...new Set(allScores.map(s => s.name))].sort().map(name => {
+        const mine = scoresFor(name)
+        const end = isActive(name) ? allDates[allDates.length - 1] : mine[mine.length - 1].date
+        const data = dates.map(date => {
+          const played = mine.filter(s => s.date <= date)
+          if (played.length < MIN_GAMES || date > end) return null
+          return average(played.slice(-ROLLING_GAMES).map(s => scoreToNum(s.score)))
         })
-        return {
-          labels: dates.map(formatDateShort),
-          datasets: names.map((name, i) => ({
-            label: name,
-            data: dates.map(d => scoreByNameDate[name] ? (scoreByNameDate[name][d] ?? null) : null),
-            borderColor: PERSON_COLORS[i % PERSON_COLORS.length],
-            backgroundColor: 'transparent',
-            borderWidth: 2,
-            pointBackgroundColor: PERSON_COLORS[i % PERSON_COLORS.length],
-          }))
-        }
-      } else {
-        // Weekly: group by Monday
-        const weekMap = {}
-        allScores.forEach(s => {
-          const mon = getMondayOf(s.date)
-          if (!weekMap[mon]) weekMap[mon] = {}
-          if (!weekMap[mon][s.name]) weekMap[mon][s.name] = []
-          weekMap[mon][s.name].push(scoreToNum(s.score))
-        })
-        const weeks = Object.keys(weekMap).sort()
-        return {
-          labels: weeks.map(formatDateShort),
-          datasets: names.map((name, i) => ({
-            label: name,
-            data: weeks.map(w => {
-              const vals = weekMap[w] && weekMap[w][name]
-              if (!vals || !vals.length) return null
-              return +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)
-            }),
-            borderColor: PERSON_COLORS[i % PERSON_COLORS.length],
-            backgroundColor: 'transparent',
-            borderWidth: 2,
-            pointBackgroundColor: PERSON_COLORS[i % PERSON_COLORS.length],
-          }))
-        }
-      }
+        return { name, data }
+      }).filter(p => p.data.some(v => v !== null))
+
+      const team = dates.map((_, i) => {
+        const values = people.map(p => p.data[i]).filter(v => v !== null)
+        return values.length ? average(values) : null
+      })
+      return { dates, people, team }
     }
 
-    function setChartMode(mode) {
-      chartMode = mode
-      document.getElementById('toggle-daily').classList.toggle('active', mode === 'daily')
-      document.getElementById('toggle-weekly').classList.toggle('active', mode === 'weekly')
-      if (lineChart) {
-        const data = buildLineChartData(mode)
-        lineChart.data = data
-        lineChart.update()
-      }
+    function setTrendRange(range) {
+      trendRange = range
+      document.querySelectorAll('.toggle-btn').forEach(btn => {
+        const active = btn.dataset.range === range
+        btn.classList.toggle('active', active)
+        btn.setAttribute('aria-pressed', active)
+      })
+      updateCharts()
+    }
+
+    function highlightPlayer(name) {
+      highlightedName = name
+      updateCharts()
     }
 
     function updateCharts() {
       if (!barChart || !lineChart) return
-      const personStats = computePersonStats()
-      const sortedNames = [...new Set(allScores.map(s => s.name))].sort()
-      const barColors = personStats.map(p => PERSON_COLORS[sortedNames.indexOf(p.name) % PERSON_COLORS.length])
+      const { dates, people, team } = computeTrends()
+
+      lineChart.data = {
+        labels: dates.map(formatDateShort),
+        datasets: [
+          ...people.map(p => {
+            const active = p.name === highlightedName
+            return {
+              label: p.name,
+              data: p.data,
+              order: active ? 0 : 2,
+              borderColor: active ? HIGHLIGHT_COLOR : OTHERS_COLOR,
+              backgroundColor: active ? HIGHLIGHT_COLOR : OTHERS_COLOR,
+              borderWidth: active ? 3 : 1.5,
+              pointRadius: 0,
+              pointHoverRadius: active ? 5 : 3
+            }
+          }),
+          {
+            label: 'Team average',
+            data: team,
+            order: 1,
+            borderColor: TEAM_COLOR,
+            backgroundColor: TEAM_COLOR,
+            borderWidth: 1.5,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            pointHoverRadius: 3
+          }
+        ]
+      }
+      const values = people.flatMap(p => p.data).filter(v => v !== null)
+      lineChart.options.scales.y.min = values.length ? Math.floor(Math.min(...values)) : 1
+      lineChart.options.scales.y.max = values.length ? Math.ceil(Math.max(...values)) : 7
+      lineChart.update()
+
+      const personStats = computeStandings(allScores)
       barChart.data.labels = personStats.map(p => p.name.split(' ')[0])
       barChart.data.datasets[0].data = personStats.map(p => +p.avg.toFixed(2))
-      barChart.data.datasets[0].backgroundColor = barColors
+      barChart.data.datasets[0].backgroundColor = personStats.map(p => p.name === highlightedName ? HIGHLIGHT_COLOR : OTHERS_COLOR)
       barChart.update()
-      const lineData = buildLineChartData(chartMode)
-      lineChart.data = lineData
-      lineChart.update()
-      renderLeaderboard(personStats)
+
+      renderNameChips(people)
+      renderTrendReadout(people, team)
+    }
+
+    function renderNameChips(people) {
+      const container = document.getElementById('name-chips')
+      const focused = container.contains(document.activeElement) ? document.activeElement.dataset.name : null
+      container.replaceChildren(...people.map(({ name }) => {
+        const active = name === highlightedName
+        const chip = document.createElement('button')
+        chip.className = `name-chip${active ? ' active' : ''}`
+        chip.dataset.name = name
+        chip.textContent = name === userName ? `${name} (you)` : name
+        chip.setAttribute('aria-pressed', active)
+        chip.addEventListener('click', () => highlightPlayer(name))
+        return chip
+      }))
+      if (focused) [...container.children].find(chip => chip.dataset.name === focused)?.focus()
+    }
+
+    function renderTrendReadout(people, team) {
+      const readout = document.getElementById('trend-readout')
+      const person = people.find(p => p.name === highlightedName)
+      const teamNow = team.filter(v => v !== null).pop()
+      if (teamNow === undefined) {
+        readout.textContent = `Trends appear once someone has played ${MIN_GAMES} games.`
+        return
+      }
+
+      const items = [`<span><span class="line-key team"></span>Team average <strong>${teamNow.toFixed(1)}</strong></span>`]
+      if (person) {
+        const now = person.data.filter(v => v !== null).pop()
+        const gap = +(+teamNow.toFixed(1) - +now.toFixed(1)).toFixed(1)
+        const verdict = gap === 0 ? 'level with the team' : `${Math.abs(gap).toFixed(1)} ${gap > 0 ? 'better' : 'worse'} than the team`
+        items.unshift(`<span><span class="line-key"></span>${escapeHtml(person.name)} <strong>${now.toFixed(1)}</strong> - ${verdict}</span>`)
+      }
+      items.push('<span><span class="line-key others"></span>Everyone else</span>')
+      readout.innerHTML = items.join('')
+      document.getElementById('line-chart').setAttribute('aria-label', `Line chart of rolling average scores. ${readout.textContent}`)
     }
 
     function renderLeaderboard(personStats) {
-      const rankStyle = (i) => {
-        if (i === 0) return 'background:#FFF9C4;color:#F9A825'
-        if (i === 1) return 'background:#F5F5F5;color:#757575'
-        if (i === 2) return 'background:#FBE9E7;color:#BF360C'
-        return ''
-      }
       const tbody = document.getElementById('leaderboard-body')
-      tbody.innerHTML = personStats.map((p, i) => {
-        const rankHtml = i < 3
-          ? `<span class="rank-badge" style="${rankStyle(i)}">${i + 1}</span>`
-          : `<span style="color:#767676;font-size:12px">${i + 1}</span>`
-        const nameStyle = i === 0 ? 'font-weight:700;color:#1B5E20' : 'color:#1A1A1A'
+      tbody.innerHTML = personStats.map(p => {
+        const nameStyle = p.rank === 1 ? 'font-weight:700;color:#1B5E20' : 'color:#1A1A1A'
         const avgStyle = p.avg <= 3.0 ? 'color:#1B5E20;font-weight:700' : p.avg <= 5.0 ? 'color:#E65100;font-weight:700' : 'color:#C62828;font-weight:700'
         const wins = (weekWins.find(w => w.name === p.name) || { wins: 0 }).wins
         return `<tr>
-          <td>${rankHtml}</td>
+          <td>${rankBadge(p.rank)}</td>
           <td style="${nameStyle}">${escapeHtml(p.name)}</td>
           <td style="${avgStyle}">${p.avg.toFixed(1)}</td>
           <td style="color:#767676">${p.count}</td>
@@ -1355,12 +1635,7 @@
       if (!parsedPasteScore) return
       const score = parsedPasteScore
       closePasteModal()
-      const res = await fetch('/api/score', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: userName, score, date: selectedDate })
-      })
-      if (res.ok) await refreshData()
+      await submitScore(score)
     }
 
     document.addEventListener('keydown', e => {
@@ -1388,16 +1663,12 @@
       const banner = document.getElementById('winner-banner')
       if (!banner) return
 
-      const dow = new Date().getDay()
+      const dow = weekdayOf(today())
       if (dow !== 1 && dow !== 2) { banner.style.display = 'none'; return }
 
       const thisMonday = getMondayOf(today())
-      const lastMon = new Date(thisMonday + 'T00:00:00')
-      lastMon.setDate(lastMon.getDate() - 7)
-      const lastFri = new Date(lastMon)
-      lastFri.setDate(lastMon.getDate() + 4)
-      const monday = lastMon.toISOString().slice(0, 10)
-      const friday = lastFri.toISOString().slice(0, 10)
+      const monday = addDays(thisMonday, -7)
+      const friday = addDays(monday, 4)
 
       const byName = {}
       allScores.filter(s => s.date >= monday && s.date <= friday).forEach(s => {
@@ -1419,9 +1690,7 @@
       const minAvg = Math.min(...qualified.map(p => p.avg))
       const winners = qualified.filter(p => p.avg === minAvg).map(p => p.name)
       const label = winners.length === 1 ? "LAST WEEK'S WINNER" : "LAST WEEK'S WINNERS"
-      const names = winners.length > 1
-        ? winners.slice(0, -1).join(', ') + ' & ' + winners[winners.length - 1]
-        : winners[0]
+      const names = joinNames(winners)
       banner.className = 'winner'
       banner.textContent = `🎉 ${label}: ${names} 🎉`
       banner.style.display = ''
@@ -1432,11 +1701,6 @@
 
     //  Data loading 
     async function refreshData() {
-      const todayISO = today()
-      const mondayISO = getMondayOf(todayISO)
-      const friDate = new Date(mondayISO + 'T00:00:00')
-      friDate.setDate(friDate.getDate() + 4)
-
       const [weekRes, allRes, winsRes] = await Promise.all([
         fetch('/api/scores/week'),
         fetch('/api/scores/all'),
@@ -1449,8 +1713,9 @@
       renderScoreButtons()
       renderWeekGrid()
       renderPastWeeks()
-      renderLeaderboard(computePersonStats())
-      renderWeeklyLeaderboard()
+      renderLeaderboard(computeStandings(allScores))
+      renderMyStats()
+      renderAwards()
       renderWinnerBanner()
 
       if (chartsInitialized) {
@@ -1465,24 +1730,11 @@
         location.href = 'welcome.html'
         return
       }
+      highlightedName = userName
 
       document.getElementById('header-name').textContent = userName
       document.getElementById('current-date').textContent = formatDateFull(today())
       document.getElementById('current-date-mobile').textContent = formatDateMobile(today())
-
-      if (isWeekend()) {
-        document.querySelectorAll('.score-btn, .btn-paste').forEach(btn => {
-          btn.disabled = true
-          btn.style.opacity = '0.4'
-          btn.style.cursor = 'not-allowed'
-        })
-        const resetBtn = document.getElementById('reset-btn')
-        if (resetBtn) { resetBtn.style.display = 'none' }
-        const weekendNote = document.createElement('p')
-        weekendNote.style.cssText = 'color:#767676;font-size:13px;margin:8px 0 0;text-align:center'
-        weekendNote.textContent = 'Score entry is closed on weekends.'
-        document.querySelector('.score-buttons').after(weekendNote)
-      }
 
       refreshData()
     }
