@@ -934,6 +934,10 @@
       return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' })
     }
 
+    function formatDateWithYear(isoDate) {
+      return new Date(isoDate + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })
+    }
+
     function formatMonth(isoDate) {
       return new Date(isoDate + 'T00:00:00').toLocaleDateString('en-CA', { month: 'short' })
     }
@@ -1202,7 +1206,7 @@
 
       let html = ''
       pastMondays.forEach(mon => {
-        html += `<div class="past-week-label">Week of ${formatDateShort(mon)}</div>`
+        html += `<div class="past-week-label">Week of ${formatDateWithYear(mon)}</div>`
         html += buildWeekGrid(weekMap[mon], mon, todayISO, false)
       })
       body.innerHTML = html
@@ -1320,8 +1324,8 @@
       const tiles = [
         ['Current streak', streaks.current, `Longest: ${streaks.longest}`],
         ['Average', average(mine.map(s => scoreToNum(s.score))).toFixed(1), 'All time'],
-        ['Best week', best ? best.avg.toFixed(1) : '-', best ? `Week of ${formatDateShort(best.monday)}` : `Needs ${MIN_GAMES} games in a week`],
-        ['Games played', mine.length, `Since ${formatDateShort(mine[0].date)}`]
+        ['Best week', best ? best.avg.toFixed(1) : '-', best ? `Week of ${formatDateWithYear(best.monday)}` : `Needs ${MIN_GAMES} games in a week`],
+        ['Games played', mine.length, `Since ${formatDateWithYear(mine[0].date)}`]
       ]
 
       const latest = mine[mine.length - 1].score
@@ -1433,7 +1437,7 @@
             tooltip: {
               itemSort: (a, b) => a.dataset.order - b.dataset.order || a.parsed.y - b.parsed.y,
               callbacks: {
-                title: items => items.length ? `${formatDateShort(items[0].label)}, ${items[0].label.slice(0, 4)}` : '',
+                title: items => items.length ? formatDateWithYear(items[0].label) : '',
                 label: item => `${item.parsed.y.toFixed(1)}  ${item.dataset.label}`,
                 labelColor: item => ({ borderColor: item.dataset.borderColor, backgroundColor: item.dataset.borderColor })
               }
